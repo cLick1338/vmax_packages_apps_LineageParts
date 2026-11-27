@@ -15,6 +15,10 @@
         android:key="accelerometer"
         android:title="@string/accelerometer_title" />
 
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="show_rotation_suggestions"
+        android:title="@string/show_rotation_suggestions_title" />
+
     <lineageos.preference.LineageSystemSettingSwitchPreference
         android:key="lockscreen_rotation"
         android:title="@string/display_lockscreen_rotation_title"

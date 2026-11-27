@@ -27,6 +27,7 @@ public class DisplayRotation extends SettingsPreferenceFragment
     private static final String TAG = "DisplayRotation";
 
     public static final String KEY_ACCELEROMETER = "accelerometer";
+    private static final String KEY_ROTATION_SUGGESTIONS = "show_rotation_suggestions";
     private static final String ROTATION_0_PREF = "display_rotation_0";
     private static final String ROTATION_90_PREF = "display_rotation_90";
     private static final String ROTATION_180_PREF = "display_rotation_180";
@@ -54,6 +55,17 @@ public class DisplayRotation extends SettingsPreferenceFragment
         mAccelerometer = findPreference(KEY_ACCELEROMETER);
         mAccelerometer.addOnSwitchChangeListener(this);
         mAccelerometer.setPersistent(false);
+
+        MainSwitchPreference suggestions = findPreference(KEY_ROTATION_SUGGESTIONS);
+        suggestions.setPersistent(false);
+        suggestions.setChecked(Settings.Secure.getInt(getContentResolver(),
+                Settings.Secure.SHOW_ROTATION_SUGGESTIONS,
+                Settings.Secure.SHOW_ROTATION_SUGGESTIONS_DEFAULT)
+                == Settings.Secure.SHOW_ROTATION_SUGGESTIONS_ENABLED);
+        suggestions.addOnSwitchChangeListener((v, checked) -> Settings.Secure.putInt(
+                getContentResolver(), Settings.Secure.SHOW_ROTATION_SUGGESTIONS, checked
+                        ? Settings.Secure.SHOW_ROTATION_SUGGESTIONS_ENABLED
+                        : Settings.Secure.SHOW_ROTATION_SUGGESTIONS_DISABLED));
 
         mRotation0Pref = prefSet.findPreference(ROTATION_0_PREF);
         mRotation90Pref = prefSet.findPreference(ROTATION_90_PREF);
