@@ -79,7 +79,7 @@
     <string name="notification_light_phonelist_title">تەلەفۆن</string>
     <string name="notification_light_use_custom">بەکارهێنانی بەهای دەستکرد</string>
     <string name="notification_light_default_value">بنەڕەتی</string>
-    <string name="notification_light_missed_call_title">پەیوەندی وەڵام نەدراو</string>
+    <string name="notification_light_missed_call_title">پەیوەندیی وەڵام نەدراو</string>
     <string name="notification_light_voicemail_title">دەنگەنامە</string>
     <string name="notification_light_screen_on">گڵۆپی ئاگادارکردنەوە لەگەڵ داگیرسانی ڕوونما</string>
     <string name="notification_light_zen_mode">گڵۆپەکان لە دۆخی بێزار مەکەدا</string>
@@ -320,6 +320,7 @@
     <string name="choose_soundtone">ئاوازی ئاگادارکردنەوە هەڵبژێره</string>
     <string name="choose_ringtone">ئاوازی زەنگ هەڵبژێره</string>
     <string name="ringtone_title">ئاوازی زەنگی مۆبایل</string>
+    <string name="ringtone_summary">""</string>
     <string name="soundtone_title">ئاوازی ئاگادارکردنەوە</string>
     <string name="profile_system_settings_title">ڕێکخستنەکانی سیستم</string>
     <string name="profile_lockmode_title">دۆخی قوفڵی ڕوونما</string>
