@@ -145,7 +145,7 @@ final class Telemetry {
             // no usable history: keep the window open rather than send an empty one
             return new Report(d, 0, 0);
         }
-        safe("boots", () -> putBoots(d, winStart, now));
+        safe("boots", () -> putBoots(context, d, winStart, now));
         safe("dropbox", () -> putCrashes(context, d, winStart, now));
         safe("lmk", () -> putLowMemoryKills(d, winStart, now));
         safe("jank", () -> putJank(d, jankStart, todayUtc));
@@ -342,9 +342,26 @@ final class Telemetry {
         return WAKE.length - 1;
     }
 
-    // bootstat keeps "reason,epoch seconds" lines; count boots in the window by class
-    private static void putBoots(JSONObject d, long start, long end) throws JSONException {
+    // bootstat keeps "reason,epoch seconds" lines; count boots in the window by class.
+    // Without the sepolicy grant the prop reads empty: count DropBox SYSTEM_BOOT entries instead
+    private static void putBoots(Context context, JSONObject d, long start, long end)
+            throws JSONException {
         final String history = SystemProperties.get("persist.sys.boot.reason.history", "");
+        if (history.isEmpty()) {
+            final DropBoxManager dbm = context.getSystemService(DropBoxManager.class);
+            int boots = 0;
+            DropBoxManager.Entry e = dbm.getNextEntry("SYSTEM_BOOT", start);
+            while (e != null && boots < CAP_CRASH) {
+                final long t = e.getTimeMillis();
+                e.close();
+                if (t > end) break;
+                boots++;
+                e = dbm.getNextEntry("SYSTEM_BOOT", t);
+            }
+            if (e != null) e.close();
+            d.put("boots", boots);
+            return;
+        }
         int boots = 0, panic = 0, watchdog = 0, thermal = 0, battery = 0, other = 0;
         for (String line : history.split("\n")) {
             final int comma = line.lastIndexOf(',');
