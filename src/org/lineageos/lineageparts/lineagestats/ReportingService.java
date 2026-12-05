@@ -35,6 +35,13 @@ public class ReportingService extends IntentService {
         String deviceCountry = Utilities.getCountryCode(context);
         String deviceResolution = Utilities.getResolution(context);
 
+        // daily reports read the battery history (a few seconds of system_server work), so
+        // they wait for device idle; the first report and a new build's report go right away
+        final boolean urgent = AnonymousStats.getPreferences(context)
+                .getLong(AnonymousStats.ANONYMOUS_LAST_CHECKED, 0) == 0
+                || !deviceVersion.equals(AnonymousStats.getPreferences(context)
+                        .getString(AnonymousStats.ANONYMOUS_LAST_VERSION, null));
+
         final int lineageOldJobId = AnonymousStats.getLastJobId(context);
         final int lineageOrgJobId = AnonymousStats.getNextJobId(context);
 
@@ -56,6 +63,7 @@ public class ReportingService extends IntentService {
         js.schedule(new JobInfo.Builder(lineageOrgJobId, new ComponentName(getPackageName(),
                 StatsUploadJobService.class.getName()))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setRequiresDeviceIdle(!urgent)
                 .setMinimumLatency(1000)
                 .setExtras(lineageBundle)
                 .setPersisted(true)

@@ -8,6 +8,7 @@ package org.lineageos.lineageparts.lineagestats;
 
 import android.app.job.JobParameters;
 import android.app.job.JobService;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -110,10 +111,13 @@ public class StatsUploadJobService extends JobService {
                     switch (jobType) {
                         case JOB_TYPE_LINEAGEORG:
                             try {
-                                JSONObject json = buildStatsRequest(deviceId, deviceName,
-                                        deviceVersion, deviceCountry,
-                                        deviceResolution);
-                                success = uploadToLineage(json);
+                                Telemetry.Report report = buildStatsRequest(
+                                        StatsUploadJobService.this, deviceId, deviceName,
+                                        deviceVersion, deviceCountry, deviceResolution, false);
+                                if (DEBUG) Log.d(TAG, "payload " + report.request);
+                                success = uploadToLineage(report.request);
+                                // window counters only advance once the server has them
+                                if (success) Telemetry.commit(StatsUploadJobService.this, report);
                             } catch (IOException | JSONException e) {
                                 Log.e(TAG, "Could not upload stats checkin to community server", e);
                             }
@@ -139,17 +143,19 @@ public class StatsUploadJobService extends JobService {
         }
     }
 
-    // shared with the preview screen so it shows exactly what is sent
-    static JSONObject buildStatsRequest(String deviceId, String deviceName, String deviceVersion,
-                                         String deviceCountry,
-                                         String deviceResolution) throws JSONException {
+    // shared with the preview screen (dryRun) so it shows exactly what is sent
+    static Telemetry.Report buildStatsRequest(Context context, String deviceId,
+            String deviceName, String deviceVersion, String deviceCountry,
+            String deviceResolution, boolean dryRun) throws JSONException {
+        Telemetry.Report report = Telemetry.collect(context, deviceResolution, dryRun);
         JSONObject request = new JSONObject();
         request.put("device_hash", deviceId);
         request.put("device_name", deviceName);
         request.put("device_version", deviceVersion);
         request.put("device_country", deviceCountry);
-        request.put("device_diag", new JSONObject().put("resolution", deviceResolution));
-        return request;
+        request.put("device_diag", report.diag);
+        report.request = request;
+        return report;
     }
 
     private boolean uploadToLineage(JSONObject json) throws IOException {
