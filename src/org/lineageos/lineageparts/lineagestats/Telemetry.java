@@ -197,8 +197,6 @@ final class Telemetry {
             } catch (NumberFormatException ignored) {
             }
         }
-        final int pbe = SystemProperties.getInt("vendor.audio.vmax.dspk_ear_pbe", -1);
-        if (pbe >= 0 && pbe <= 9) d.put("pbe", pbe);
         d.put("cpe", bool(!SystemProperties.getBoolean("persist.sys.vmax.cpu_high_freq", false)));
         d.put("kw", bool(Settings.Secure.getInt(context.getContentResolver(),
                 Settings.Secure.DOUBLE_TAP_TO_WAKE, 0) != 0));
